@@ -142,6 +142,12 @@ font { background: none !important; box-shadow: none !important; }
 .hero h1 .line { display: block; overflow: hidden; padding-bottom: .04em; white-space: nowrap; }
 .hero h1 .line > span { display: inline-block; }
 .hero h1 .line:nth-child(2) > span { color: var(--sand); }
+/* Translated pages: swap the three animated English lines for one sentence Google can translate whole */
+.hero h1 .h1-full { display: none; }
+.translated-ltr .hero h1 .line, .translated-rtl .hero h1 .line { display: none; }
+.translated-ltr .hero h1 .h1-full, .translated-rtl .hero h1 .h1-full { display: block; font-size: .78em; line-height: .95; }
+.nav a { white-space: nowrap; }
+.translated-ltr .nav, .translated-rtl .nav { gap: 22px; }
 .hero .lede { margin-top: 28px; max-width: 30em; font-size: clamp(1.08rem, 1.5vw, 1.22rem); line-height: 1.6; color: rgba(255, 255, 255, .78); }
 .hero .actions { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 14px; }
 .hint { margin-top: 30px; display: flex; align-items: center; gap: 10px; font-size: .9rem; color: rgba(255, 255, 255, .55); max-width: 34em; }
