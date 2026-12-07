@@ -1,4 +1,24 @@
+# IndoAfric welcomes search engines and AI answer engines.
 User-agent: *
+Allow: /
+
+# Search and AI assistants (listed explicitly so their crawlers are never in doubt)
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: DuckAssistBot
+User-agent: YandexBot
+User-agent: Baiduspider
 Allow: /
 
 Sitemap: https://www.indoafric.com/sitemap.xml
