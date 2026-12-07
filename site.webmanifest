@@ -1,19 +1,13 @@
 {
-  "name": "JJS Impex",
-  "short_name": "JJS Impex",
+  "name": "IndoAfric",
+  "short_name": "IndoAfric",
   "icons": [
-    {
-      "src": "/images/favicon.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/images/favicon.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/images/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/brand/indoafric-logo.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
-  "display": "standalone"
+  "theme_color": "#0E3B24",
+  "background_color": "#FBFAF7",
+  "display": "standalone",
+  "start_url": "/"
 }
