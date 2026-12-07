@@ -21,6 +21,7 @@ if (year) year.textContent = new Date().getFullYear();
 initLanguagePicker($('#lang-select'));
 initAssistant({
   onQuote(grade) {
+    if (document.documentElement.lang.startsWith('fr')) { location.href = '/fr/#contact'; return; }
     location.href = '/' + (grade ? `?grade=${encodeURIComponent(grade)}` : '') + '#contact';
   }
 });
