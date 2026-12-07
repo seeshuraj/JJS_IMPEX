@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { initAssistant } from './assistant.js';
 import { initQuoteForm, drawLocationMap } from './quote-form.js';
+import { initLanguagePicker } from './lang.js';
 
 const doc = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -137,6 +138,8 @@ initAssistant({
   }
 });
 $$('[data-quote]').forEach((b) => b.addEventListener('click', () => quote.prefill?.(b.dataset.quote)));
+const askedGrade = new URLSearchParams(location.search).get('grade');
+if (askedGrade) { quote.prefill?.(askedGrade); if (location.hash === '#contact') setTimeout(() => scrollToEl('#contact'), 400); }
 $('#maps-link').href = `https://www.google.com/maps/search/?api=1&query=${CONFIG.office.lat},${CONFIG.office.lon}`;
 
 // ---------- Tilt cards ----------
@@ -225,41 +228,5 @@ if (hasGsap) {
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-// ---------- Language picker (drives Google Translate) ----------
-const LANGS = [...$('#lang-select').options].map((o) => o.value);
-const langSelect = $('#lang-select');
-const readLang = () => (document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]+\/([^;]+)/) || [])[1] || 'en';
-const writeCookie = (v) => {
-  const host = location.hostname;
-  const exp = v ? '' : ';expires=Thu, 01 Jan 1970 00:00:00 GMT';
-  const val = v ? `/en/${v}` : '';
-  document.cookie = `googtrans=${val};path=/${exp}`;
-  if (host.includes('.')) document.cookie = `googtrans=${val};path=/;domain=.${host.replace(/^www\./, '')}${exp}`;
-};
-langSelect.value = LANGS.includes(readLang()) ? readLang() : 'en';
-doc.lang = langSelect.value === 'zh-CN' ? 'zh' : langSelect.value;
-langSelect.addEventListener('change', () => {
-  const v = langSelect.value;
-  if (v === 'en') { writeCookie(''); location.reload(); return; }
-  writeCookie(v);
-  const combo = $('.goog-te-combo');
-  if (combo) { combo.value = v; combo.dispatchEvent(new Event('change')); }
-  else location.reload();
-});
-
-window.googleTranslateElementInit = () => {
-  new window.google.translate.TranslateElement({
-    pageLanguage: 'en',
-    includedLanguages: LANGS.filter((l) => l !== 'en').join(','),
-    autoDisplay: false
-  }, 'google_translate_element');
-};
-// Load immediately if a language is already chosen, otherwise when the browser is idle.
-const loadTranslate = () => {
-  const s = document.createElement('script');
-  s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  s.async = true;
-  document.head.appendChild(s);
-};
-if (langSelect.value !== 'en') loadTranslate();
-else (window.requestIdleCallback || ((fn) => setTimeout(fn, 1800)))(loadTranslate);
+// ---------- Language picker ----------
+initLanguagePicker($('#lang-select'));
