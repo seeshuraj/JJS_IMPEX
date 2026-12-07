@@ -41,6 +41,7 @@ const crumbLd = (crumbs) => ({ '@type': 'BreadcrumbList', itemListElement: crumb
 const faqHtml = (faqs) => `<div class="faq-list">${faqs.map(([q, a]) => `<details><summary>${q}</summary><div class="faq-a">${a}</div></details>`).join('')}</div>`;
 
 function page({ path, lang = 'en', title, description, h1, lede, crumbs, body, ld = [], alternates, faqs }) {
+  if (description.length < 50 || description.length > 160) throw new Error(`Meta description for ${path} is ${description.length} characters; keep it between 50 and 160.`);
   const t = T[lang];
   const url = SITE + path;
   const graph = [
@@ -214,7 +215,7 @@ const rcnFaqs = [
 page({
   path: '/raw-cashew-nuts/',
   title: 'Raw Cashew Nuts (RCN) in Shell from Guinea: Boké & Kankan Grades | IndoAfric',
-  description: 'Guinea raw cashew nuts in shell from IndoAfric: Boké 46–50 lbs KOR and Kankan 42–45 lbs KOR, ~200 nuts/kg, moisture below 9%. Shipped from Conakry to India, Vietnam, China and more.',
+  description: 'Guinea raw cashew nuts in shell: Boké 46–50 lbs KOR, Kankan 42–45 lbs KOR, ~200 nuts/kg, under 9% moisture. Shipped from Conakry by IndoAfric.',
   h1: 'Raw cashew nuts in shell from Guinea',
   lede: `IndoAfric supplies Raw Cashew Nut (RCN) in shell from two Guinean origins, Boké and Kankan, to processing units in ${MARKETS}.`,
   crumbs: [['Home', '/'], ['Raw cashew nuts', '/raw-cashew-nuts/']],
@@ -272,7 +273,7 @@ const dryFaqs = [
 page({
   path: '/container-drybags/',
   title: 'Container Desiccant Drybags for Cashew & Agri Cargo | IndoAfric',
-  description: 'Container desiccant drybags that absorb moisture and stop condensation (“container rain”) on ocean shipments of raw cashew nuts and other dry cargo. Supplied by IndoAfric, Conakry, Guinea.',
+  description: 'Container desiccant drybags that stop condensation (container rain) on raw cashew and agri cargo. Supplied by IndoAfric from Conakry, Guinea.',
   h1: 'Container desiccant drybags',
   lede: 'Moisture-absorbing bags hung inside shipping containers to keep raw cashew nuts and other dry cargo dry during the voyage.',
   crumbs: [['Home', '/'], ['Container drybags', '/container-drybags/']],
@@ -304,7 +305,7 @@ const kraftFaqs = [
 page({
   path: '/kraft-paper-liners/',
   title: 'Kraft Paper Container Liners for Cashew Shipments | IndoAfric',
-  description: 'Heavy kraft paper liners for container walls and floors that keep condensation and contamination away from raw cashew nuts and other bagged cargo. Supplied by IndoAfric, Conakry, Guinea.',
+  description: 'Kraft paper container liners that keep condensation and dirt off raw cashew nuts and bagged cargo. Supplied by IndoAfric from Conakry, Guinea.',
   h1: 'Kraft paper container liners',
   lede: 'Heavy kraft lining for container walls and floors that keeps condensation and contamination away from bagged cargo.',
   crumbs: [['Home', '/'], ['Kraft paper liners', '/kraft-paper-liners/']],
@@ -339,7 +340,7 @@ const allFaqs = [
 page({
   path: '/faq/',
   title: 'FAQ: Guinea Raw Cashew Nuts, KOR, Shipping & Drybags | IndoAfric',
-  description: 'Answers on IndoAfric’s Guinea raw cashew nuts: Boké and Kankan KOR, nut count, moisture, samples, packing, shipping from Conakry, prices, and container drybags and kraft liners.',
+  description: 'Answers on IndoAfric’s Guinea raw cashew nuts: Boké and Kankan KOR, samples, packing, shipping from Conakry, prices, drybags and kraft liners.',
   h1: 'Frequently asked questions',
   lede: 'Straight answers on our raw cashew nut grades, quality checks, shipping and container supplies.',
   crumbs: [['Home', '/'], ['FAQ', '/faq/']],
@@ -357,7 +358,7 @@ const frFaqs = [
 page({
   path: '/fr/', lang: 'fr',
   title: 'IndoAfric | Exportateur de noix de cajou brutes (anacarde) de Guinée',
-  description: 'IndoAfric exporte des noix de cajou brutes en coque (anacarde) de Guinée : qualités Boké (KOR 46–50 lbs) et Kankan (KOR 42–45 lbs), humidité inférieure à 9 %, expédiées du port de Conakry.',
+  description: 'IndoAfric exporte l’anacarde de Guinée : qualités Boké (KOR 46–50 lbs) et Kankan (42–45 lbs), moins de 9 % d’humidité, expédiées de Conakry.',
   h1: 'Noix de cajou brutes de Guinée, expédiées jusqu’à votre usine.',
   lede: 'IndoAfric achète l’anacarde (noix de cajou brute en coque) directement auprès des producteurs guinéens, sèche et contrôle chaque lot, et l’expédie du port de Conakry vers l’Inde, le Vietnam, la Chine, le Sri Lanka, la Malaisie et Dubaï.',
   crumbs: [['Accueil', '/fr/']],
