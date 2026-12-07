@@ -4,20 +4,26 @@ import { initQuoteForm, drawLocationMap } from './quote-form.js';
 
 const doc = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const { gsap, ScrollTrigger, Lenis } = window;
+const { gsap, ScrollTrigger } = window;
 const hasGsap = !!(gsap && ScrollTrigger) && !reduced;
-if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+if (hasGsap) { gsap.registerPlugin(ScrollTrigger); doc.classList.add('js-motion'); }
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// ---------- Smooth scroll ----------
+// ---------- Smooth scroll (mouse and trackpad only; touch phones scroll natively) ----------
 let lenis = null;
-if (hasGsap && Lenis) {
-  lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+const coarse = matchMedia('(pointer: coarse)').matches;
+if (hasGsap && !coarse) {
+  const s = document.createElement('script');
+  s.src = 'js/vendor/lenis.min.js';
+  s.onload = () => {
+    lenis = new window.Lenis({ duration: 1.1, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  };
+  document.head.appendChild(s);
 }
 const scrollToEl = (target) => {
   const el = typeof target === 'string' ? $(target) : target;
@@ -35,10 +41,10 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
 // ---------- Header ----------
 const header = $('.site-header');
 const hero = $('.hero');
+const about = $('#about');
 const onScroll = () => {
-  const y = window.scrollY;
-  header.classList.toggle('solid', y > hero.offsetHeight - 90);
-  header.classList.toggle('scrolled', y > 20);
+  header.classList.toggle('solid', about.getBoundingClientRect().top < 80);
+  header.classList.toggle('scrolled', window.scrollY > 20);
 };
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
@@ -57,27 +63,29 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 $('#year').textContent = new Date().getFullYear();
 
 // ---------- WebGL scenes ----------
+// 3D starts after the page has painted; low-end or data-saver devices get a lighter scene.
 const webgl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
-let globe = null, nut = null;
+const lite = !!(navigator.connection?.saveData || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || matchMedia('(max-width: 600px)').matches);
+let globe = null, nut = null, storyP = 0;
+const afterPaint = (fn) => {
+  const go = () => setTimeout(() => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(fn, { timeout: 1500 }), lite ? 1200 : 300);
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+};
 if (webgl) {
   doc.classList.add('webgl');
-  import('./globe.js').then(async ({ createGlobe }) => {
-    globe = await createGlobe($('#globe'), { labels: $('#globe-labels'), reduced });
-    if (hasGsap) {
-      ScrollTrigger.create({
-        trigger: hero, start: 'top top', end: 'bottom top', scrub: true,
-        onUpdate: (st) => globe.setScrollSpin(st.progress * 1.4)
-      });
-    }
-  }).catch(() => doc.classList.remove('webgl'));
+  afterPaint(() => import('./dist/globe.js').then(async ({ createGlobe }) => {
+    globe = await createGlobe($('#globe'), { labels: $('#globe-labels'), reduced, lite });
+    globe.setStory(storyP);
+    doc.classList.add('globe-ready');
+  }).catch(() => doc.classList.remove('webgl')));
 
   const nutCanvas = $('#nut');
   const io = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     io.disconnect();
-    const { createNutScene } = await import('./nut.js');
-    nut = createNutScene(nutCanvas, { reduced });
-  }, { rootMargin: '600px' });
+    const { createNutScene } = await import('./dist/nut.js');
+    nut = createNutScene(nutCanvas, { reduced, lite });
+  }, { rootMargin: '500px' });
   io.observe(nutCanvas);
 }
 
@@ -162,15 +170,24 @@ if (hasGsap) {
     .from('.hero .lede, .hero .actions, .hero .hint', { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, '-=0.6')
     .from('.marquee', { opacity: 0, duration: 0.8 }, '-=0.4');
 
-  gsap.to('.hero-copy', { yPercent: -18, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.globe-wrap', { yPercent: 14, scale: 0.86, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  // Story: the hero holds while the globe zooms into Guinea and names the two origins
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: hero, start: 'top top', end: () => '+=' + Math.round(innerHeight * 1.1), pin: true, scrub: 0.6, anticipatePin: 1,
+      onUpdate: (st) => { storyP = Math.min(1, st.progress * 1.35); globe?.setStory(storyP); }
+    }
+  })
+    .to('.hero-copy', { opacity: 0, y: -40, ease: 'power1.in', duration: 0.35 }, 0)
+    .to('.marquee', { opacity: 0, duration: 0.25 }, 0)
+    .fromTo('.story-cap', { opacity: 0, y: 30 }, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.3 }, 0.55)
+    .to({}, { duration: 0.15 });
 
   // Statement: words light up as you read
   $$('.statement').forEach((p) => {
     const words = p.textContent.trim().split(/\s+/);
     p.innerHTML = words.map((w) => `<span class="w">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')} </span>`).join('');
     p.setAttribute('aria-label', words.join(' '));
-    gsap.fromTo($$('.w', p), { opacity: 0.16 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true } });
+    gsap.fromTo($$('.w', p), { opacity: 0.56 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: true } });
   });
 
   // Image reveals and parallax
