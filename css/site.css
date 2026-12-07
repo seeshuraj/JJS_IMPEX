@@ -145,7 +145,7 @@ font { background: none !important; box-shadow: none !important; }
 /* Translated pages: swap the three animated English lines for one sentence Google can translate whole */
 .hero h1 .h1-full { display: none; }
 .translated-ltr .hero h1 .line, .translated-rtl .hero h1 .line { display: none; }
-.translated-ltr .hero h1 .h1-full, .translated-rtl .hero h1 .h1-full { display: block; font-size: .78em; line-height: .95; }
+.translated-ltr .hero h1 .h1-full, .translated-rtl .hero h1 .h1-full { display: block; font-size: .74em; line-height: .95; max-width: 11em; text-wrap: balance; }
 .nav a { white-space: nowrap; }
 .translated-ltr .nav, .translated-rtl .nav { gap: 22px; }
 .hero .lede { margin-top: 28px; max-width: 30em; font-size: clamp(1.08rem, 1.5vw, 1.22rem); line-height: 1.6; color: rgba(255, 255, 255, .78); }
